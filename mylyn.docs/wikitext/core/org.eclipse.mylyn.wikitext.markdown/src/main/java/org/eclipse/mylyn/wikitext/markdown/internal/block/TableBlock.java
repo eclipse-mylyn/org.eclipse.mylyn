@@ -93,11 +93,12 @@ public class TableBlock extends Block {
 		builder.beginBlock(BlockType.TABLE, new Attributes());
 		// Emit header row
 		builder.beginBlock(BlockType.TABLE_ROW, new Attributes());
-		String[] headerCells = parseCells(headerLine);
+		List<Integer> cellOffsets = new ArrayList<>();
+		String[] headerCells = parseCells(headerLine, cellOffsets);
 		headerCellCount = headerCells.length;
-		for (String cell : headerCells) {
+		for (int i = 0; i < headerCells.length; i++) {
 			builder.beginBlock(BlockType.TABLE_CELL_HEADER, new Attributes());
-			markupLanguage.emitMarkupLine(getParser(), state, 0, cell.trim(), 0);
+			markupLanguage.emitMarkupLine(getParser(), state, cellOffsets.get(i), headerCells[i].trim(), 0);
 			builder.endBlock(); // table cell
 		}
 		builder.endBlock(); // table row
@@ -106,14 +107,24 @@ public class TableBlock extends Block {
 
 	private void emitDataRow(String line) {
 		builder.beginBlock(BlockType.TABLE_ROW, new Attributes());
-		String[] cells = parseCells(line);
+		List<Integer> cellOffsets = new ArrayList<>();
+		String[] cells = parseCells(line, cellOffsets);
 		for (int i = 0; i < headerCellCount; i++) {
 			String cell = i < cells.length ? cells[i] : ""; //$NON-NLS-1$
 			builder.beginBlock(BlockType.TABLE_CELL_NORMAL, new Attributes());
-			markupLanguage.emitMarkupLine(getParser(), state, 0, cell.trim(), 0);
+			int offset = i < cells.length ? cellOffsets.get(i) : 0;
+			markupLanguage.emitMarkupLine(getParser(), state, offset, cell.trim(), 0);
 			builder.endBlock(); // table cell
 		}
 		builder.endBlock(); // table row
+	}
+
+	private static int skipSpaces(String line, int from, int end) {
+		// Same test as String.trim(), which strips the cell text.
+		while (from < end && line.charAt(from) <= ' ') {
+			from++;
+		}
+		return from;
 	}
 
 	private void emitBufferedHeaderAsParagraph() {
@@ -126,25 +137,26 @@ public class TableBlock extends Block {
 		headerLine = null;
 	}
 
-	/**
-	 * Splits a table line into cells, respecting backslash-escaped pipes (<code>\|</code>). Escaped pipes are treated as literal pipe
-	 * characters within the cell content.
-	 */
-	private String[] parseCells(String line) {
-		// Remove leading and trailing pipes if present.
-		String trimmed = line.trim();
-		if (trimmed.startsWith("|")) { //$NON-NLS-1$
-			trimmed = trimmed.substring(1);
+	private String[] parseCells(String line, List<Integer> cellOffsets) {
+		// Cell offsets point to the first non-space character, relative to line.
+		int end = line.length();
+		while (end > 0 && line.charAt(end - 1) <= ' ') { // as String.trim()
+			end--;
 		}
-		if (trimmed.endsWith("|")) { //$NON-NLS-1$
-			trimmed = trimmed.substring(0, trimmed.length() - 1);
+		int start = skipSpaces(line, 0, end);
+		if (start < end && line.charAt(start) == '|') {
+			start = skipSpaces(line, start + 1, end);
+		}
+		if (end > start && line.charAt(end - 1) == '|') {
+			end--;
 		}
 
 		List<String> cells = new ArrayList<>();
 		StringBuilder current = new StringBuilder();
 		boolean escaped = false;
-		for (int i = 0; i < trimmed.length(); i++) {
-			char c = trimmed.charAt(i);
+		int cellStart = start;
+		for (int i = start; i < end; i++) {
+			char c = line.charAt(i);
 			if (escaped) {
 				if (c != '|') {
 					// Preserve non-pipe escapes so downstream inline parsing can handle them.
@@ -156,7 +168,9 @@ public class TableBlock extends Block {
 				escaped = true;
 			} else if (c == '|') {
 				cells.add(current.toString());
+				cellOffsets.add(cellStart);
 				current.setLength(0);
+				cellStart = skipSpaces(line, i + 1, end);
 			} else {
 				current.append(c);
 			}
@@ -165,6 +179,7 @@ public class TableBlock extends Block {
 			current.append('\\');
 		}
 		cells.add(current.toString());
+		cellOffsets.add(cellStart);
 		return cells.toArray(new String[0]);
 	}
 
