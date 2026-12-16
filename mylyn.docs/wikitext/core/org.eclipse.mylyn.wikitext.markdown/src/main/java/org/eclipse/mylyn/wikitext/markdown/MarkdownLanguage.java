@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2021 Stefan Seelmann and others.
+ * Copyright (c) 2012, 2026 Stefan Seelmann and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -127,6 +127,7 @@ public class MarkdownLanguage extends AbstractMarkupLanguage {
 		phraseModifierSyntax.add(new BackslashEscapePhraseModifier("-")); //$NON-NLS-1$
 		phraseModifierSyntax.add(new BackslashEscapePhraseModifier(".")); //$NON-NLS-1$
 		phraseModifierSyntax.add(new BackslashEscapePhraseModifier("!")); //$NON-NLS-1$
+		phraseModifierSyntax.add(new BackslashEscapePhraseModifier("|")); //$NON-NLS-1$
 		// emphasis span elements
 		phraseModifierSyntax.add(new SimplePhraseModifier("``", SpanType.CODE)); //$NON-NLS-1$
 		phraseModifierSyntax.add(new SimplePhraseModifier("`", SpanType.CODE)); //$NON-NLS-1$
@@ -150,7 +151,6 @@ public class MarkdownLanguage extends AbstractMarkupLanguage {
 		QuoteBlock quoteBlock = new QuoteBlock();
 		ListBlock listBlock = new ListBlock();
 		LinkDefinitionBlock linkDefinitionBlock = new LinkDefinitionBlock();
-		TableBlock tableBlock = new TableBlock();
 
 		blocks.add(codeBlock);
 		blocks.add(horizontalRuleBlock);
@@ -159,7 +159,6 @@ public class MarkdownLanguage extends AbstractMarkupLanguage {
 		blocks.add(quoteBlock);
 		blocks.add(listBlock);
 		blocks.add(linkDefinitionBlock);
-		blocks.add(tableBlock);
 
 		paragraphBreakingBlocks.add(horizontalRuleBlock);
 		paragraphBreakingBlocks.add(headingBlock);
@@ -169,9 +168,10 @@ public class MarkdownLanguage extends AbstractMarkupLanguage {
 
 	@Override
 	protected Block createParagraphBlock() {
+		TableBlock tableBlock = new TableBlock();
 		ParagraphBlock paragraphBlock = new ParagraphBlock();
 		UnderlinedHeadingBlock headingBlock = new UnderlinedHeadingBlock();
-		return new ReadAheadDispatcher(headingBlock, paragraphBlock);
+		return new ReadAheadDispatcher(tableBlock, headingBlock, paragraphBlock);
 	}
 
 	@Override
