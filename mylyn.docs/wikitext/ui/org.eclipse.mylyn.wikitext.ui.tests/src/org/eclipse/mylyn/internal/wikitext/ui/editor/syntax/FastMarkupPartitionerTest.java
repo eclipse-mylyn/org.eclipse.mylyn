@@ -23,6 +23,7 @@ import org.eclipse.jface.text.Document;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITypedRegion;
 import org.eclipse.mylyn.wikitext.confluence.ConfluenceLanguage;
+import org.eclipse.mylyn.wikitext.markdown.MarkdownLanguage;
 import org.eclipse.mylyn.wikitext.textile.TextileLanguage;
 import org.junit.jupiter.api.Test;
 
@@ -195,6 +196,25 @@ public class FastMarkupPartitionerTest extends AbstractDocumentTest {
 
 		ITypedRegion[] partitioning = partitioner.computePartitioning(0, document.getLength(), false);
 		assertPartitioningAsExpected(expected, partitioning);
+	}
+
+	@Test
+	public void testMarkdownTableWithCodeSpansInMultipleCells() {
+		IDocument document = new Document();
+		FastMarkupPartitioner partitioner = new FastMarkupPartitioner();
+		partitioner.setMarkupLanguage(new MarkdownLanguage());
+
+		document.set("""
+				| name | `foo.First` | `foo.Second` | `foo.Third` |
+				|---|---|---|---|
+				| path | `/foo.First` (`/a/`, `/b/` prefixes) | `/foo.Second` | `/foo.Third` |
+				""");
+
+		partitioner.connect(document);
+		document.setDocumentPartitioner(partitioner);
+
+		// Must not throw; the exact partitioning is not the point of this test.
+		partitioner.computePartitioning(0, document.getLength(), false);
 	}
 
 	private void assertPartitioningAsExpected(int[][] expected, ITypedRegion[] partitioning) {
