@@ -12,7 +12,8 @@
 
 package org.eclipse.mylyn.internal.commons.ui;
 
-import org.eclipse.jface.resource.JFaceResources;
+import java.util.Objects;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MouseAdapter;
 import org.eclipse.swt.events.MouseEvent;
@@ -22,7 +23,6 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Display;
 
 /**
  * Based on <code>org.eclipse.ui.internal.progress.ProgressInfoItem</code>.
@@ -34,7 +34,9 @@ import org.eclipse.swt.widgets.Display;
 public abstract class ControlListItem extends Composite {
 
 	@Deprecated
-	static String DARK_COLOR_KEY = "org.eclipse.mylyn.commons.ui.ControlListItem.DARK_COLOR"; //$NON-NLS-1$
+	private static final String STRIPE_CSS_CLASS = "MylynControlListItemStripe"; //$NON-NLS-1$
+
+	private static final String CSS_CLASS_KEY = "org.eclipse.e4.ui.css.CssClassName"; //$NON-NLS-1$
 
 	@Deprecated
 	interface IndexListener {
@@ -76,18 +78,6 @@ public abstract class ControlListItem extends Composite {
 	private final MouseTrackAdapter mouseTrackListener;
 
 	private boolean hot;
-
-	static {
-		// Mac has different Gamma value
-		int shift = "carbon".equals(SWT.getPlatform()) ? -25 : -10;//$NON-NLS-1$
-
-		Color lightColor = Display.getDefault().getSystemColor(SWT.COLOR_LIST_BACKGROUND);
-
-		// Determine a dark color by shifting the list color
-		RGB darkRGB = new RGB(Math.max(0, lightColor.getRed() + shift), Math.max(0, lightColor.getGreen() + shift),
-				Math.max(0, lightColor.getBlue() + shift));
-		JFaceResources.getColorRegistry().put(DARK_COLOR_KEY, darkRGB);
-	}
 
 	/**
 	 * Create a new instance of the receiver with the specified parent, style and info object/
@@ -190,7 +180,7 @@ public abstract class ControlListItem extends Composite {
 	protected abstract void refresh();
 
 	/**
-	 * Set the color base on the index
+	 * Sets the colors for the given row index, striping every second row.
 	 *
 	 * @param index
 	 */
@@ -203,12 +193,29 @@ public abstract class ControlListItem extends Composite {
 			setForeground(getDisplay().getSystemColor(SWT.COLOR_LIST_SELECTION_TEXT));
 		} else {
 			if (index % 2 == 0) {
-				setBackground(JFaceResources.getColorRegistry().get(DARK_COLOR_KEY));
+				setBackground(getStripeColor());
 			} else {
 				setBackground(getDisplay().getSystemColor(SWT.COLOR_LIST_BACKGROUND));
 			}
 			setForeground(getDisplay().getSystemColor(SWT.COLOR_LIST_FOREGROUND));
 		}
+		// lets a theme stylesheet stripe the row, since theme CSS overrides colors set here
+		String cssClass = index % 2 == 0 ? STRIPE_CSS_CLASS : null;
+		if (!Objects.equals(getData(CSS_CLASS_KEY), cssClass)) {
+			setData(CSS_CLASS_KEY, cssClass);
+			reskin(SWT.ALL);
+		}
+	}
+
+	private Color getStripeColor() {
+		RGB list = getDisplay().getSystemColor(SWT.COLOR_LIST_BACKGROUND).getRGB();
+		// shift towards the middle so the stripe stays visible on light and dark backgrounds
+		int shift = list.red + list.green + list.blue > 3 * 128 ? -10 : 10;
+		return new Color(clamp(list.red + shift), clamp(list.green + shift), clamp(list.blue + shift));
+	}
+
+	private static int clamp(int value) {
+		return Math.max(0, Math.min(255, value));
 	}
 
 	@Deprecated

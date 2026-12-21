@@ -1,0 +1,21 @@
+/*******************************************************************************
+ * Copyright (c) 2026 vogella GmbH and others.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v. 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors: See git history
+ *******************************************************************************/
+
+/* Every second ControlListItem row, one shade lighter than the GradientCanvas default of the dark theme */
+.MylynControlListItemStripe > GradientCanvas,
+.MylynControlListItemStripe > GradientCanvas > Label {
+	background-color: #474c4f;
+}
+
+.MylynControlListItemStripe > GradientCanvas {
+	background: #474c4f;
+}
