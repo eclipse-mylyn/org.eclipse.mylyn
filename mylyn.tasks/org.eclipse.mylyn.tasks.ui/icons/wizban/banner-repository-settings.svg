@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="75" height="66" viewBox="0 0 75 66">
+  <defs>
+    <linearGradient id="cBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a8c3ea"/>
+      <stop offset="0.35" stop-color="#f3f8fe"/>
+      <stop offset="1" stop-color="#7097d0"/>
+    </linearGradient>
+    <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfe0f6"/>
+    </linearGradient>
+    <linearGradient id="person" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f8fd"/>
+      <stop offset="1" stop-color="#93b1da"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="46.5" cy="52.976" rx="18.5" ry="3.5" fill="#000000" fill-opacity="0.16"/>
+  <g stroke="#355f9e" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M31,13 V50 A15.5,4.96 0 0 0 62,50 V13 Z" fill="url(#cBody)"/>
+    <ellipse cx="46.5" cy="13" rx="15.5" ry="4.96" fill="url(#cTop)"/>
+  </g>
+  <ellipse cx="18" cy="58" rx="9" ry="2.5" fill="#000000" fill-opacity="0.16"/>
+  <g transform="translate(18 14) scale(0.9)" stroke="#3b5d91" stroke-width="1.2" stroke-linejoin="round" fill="url(#person)">
+    <circle cx="0" cy="7" r="6.5"/>
+    <path d="M-8,20 Q-8,16 -4,16 H4 Q8,16 8,20 V32 Q8,34 6,34 H4.5 V46 Q4.5,48 2.5,48 H-2.5 Q-4.5,48 -4.5,46 V34 H-6 Q-8,34 -8,32 Z"/>
+  </g>
+</svg>

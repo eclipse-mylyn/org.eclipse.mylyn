@@ -106,7 +106,7 @@ public class BugzillaAttachmentWizardPage extends WizardPage {
 			return null;
 		}
 		try {
-			return new URL(baseURL, "wizban/banner-attachment-update.gif"); //$NON-NLS-1$
+			return new URL(baseURL, "wizban/banner-attachment-update.svg"); //$NON-NLS-1$
 		} catch (MalformedURLException e) {
 			e.printStackTrace();
 		}

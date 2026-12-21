@@ -179,7 +179,7 @@ public class CommonImages {
 
 	public static final ImageDescriptor BANNER_EXPORT = create(T_WIZBAN, "banner-export.svg"); //$NON-NLS-1$
 
-	public static final ImageDescriptor BANNER_SECURE_ROLE = create(T_WIZBAN, "secur_role_wiz.gif"); //$NON-NLS-1$
+	public static final ImageDescriptor BANNER_SECURE_ROLE = create(T_WIZBAN, "secur_role_wiz.svg"); //$NON-NLS-1$
 
 	// Discovery
 

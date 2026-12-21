@@ -19,8 +19,8 @@ import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.layout.GridDataFactory;
-import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.window.Window;
+import org.eclipse.mylyn.commons.ui.CommonImages;
 import org.eclipse.mylyn.internal.tasks.ui.TasksUiPlugin;
 import org.eclipse.mylyn.tasks.core.AbstractRepositoryConnector;
 import org.eclipse.mylyn.tasks.core.TaskRepository;
@@ -40,7 +40,6 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
-import org.eclipse.ui.plugin.AbstractUIPlugin;
 
 /**
  * @author Frank Becker
@@ -50,8 +49,6 @@ import org.eclipse.ui.plugin.AbstractUIPlugin;
 public class TaskRepositoryCredentialsDialog extends TitleAreaDialog {
 
 	private static final String DIALOG_TITLE = Messages.TaskRepositoryCredentialsDialog_Enter_Credentials;
-
-	private static final String IMAGE_FILE_KEYLOCK = "icons/wizban/secur_role_wiz.gif"; //$NON-NLS-1$
 
 	public static final int TASK_REPOSITORY_CHANGED = 1000;
 
@@ -223,12 +220,8 @@ public class TaskRepositoryCredentialsDialog extends TitleAreaDialog {
 			}
 		}
 
-		ImageDescriptor descriptor = AbstractUIPlugin.imageDescriptorFromPlugin(TasksUiPlugin.ID_PLUGIN,
-				IMAGE_FILE_KEYLOCK);
-		if (descriptor != null) {
-			keyLockImage = descriptor.createImage();
-			setTitleImage(keyLockImage);
-		}
+		keyLockImage = CommonImages.BANNER_SECURE_ROLE.createImage();
+		setTitleImage(keyLockImage);
 		if (message != null) {
 			super.setMessage(message);
 		} else {
