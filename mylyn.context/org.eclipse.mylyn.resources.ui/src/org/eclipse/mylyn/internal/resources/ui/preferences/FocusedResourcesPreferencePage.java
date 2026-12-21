@@ -20,7 +20,9 @@ import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.preference.JFacePreferences;
 import org.eclipse.jface.preference.PreferencePage;
+import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.window.Window;
 import org.eclipse.mylyn.commons.ui.CommonUiUtil;
 import org.eclipse.mylyn.internal.resources.ui.ResourcesUiBridgePlugin;
@@ -29,13 +31,11 @@ import org.eclipse.mylyn.internal.resources.ui.ResourcesUiPreferenceInitializer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Table;
@@ -47,8 +47,6 @@ import org.eclipse.ui.IWorkbenchPreferencePage;
  * @author Mik Kersten
  */
 public class FocusedResourcesPreferencePage extends PreferencePage implements IWorkbenchPreferencePage {
-
-	public static final Color GRAY = new Color(Display.getDefault(), 100, 100, 100);
 
 	private static final String LABEL_AUTOMATIC = Messages.FocusedResourcesPreferencePage__automatic_;
 
@@ -206,7 +204,7 @@ public class FocusedResourcesPreferencePage extends PreferencePage implements IW
 		for (String pattern : forced) {
 			TableItem item = new TableItem(ignoreTable, SWT.NONE);
 			item.setText(pattern + " " + LABEL_AUTOMATIC); //$NON-NLS-1$
-			item.setForeground(GRAY);
+			item.setForeground(JFaceResources.getColorRegistry().get(JFacePreferences.QUALIFIER_COLOR));
 		}
 	}
 
