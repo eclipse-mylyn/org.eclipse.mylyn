@@ -9,9 +9,12 @@
  *******************************************************************************/
 package org.eclipse.mylyn.internal.wikitext.markdown.tests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.List;
 
 import org.eclipse.mylyn.wikitext.parser.DocumentBuilder.BlockType;
+import org.eclipse.mylyn.wikitext.parser.DocumentBuilder.SpanType;
 import org.eclipse.mylyn.wikitext.toolkit.RecordingDocumentBuilder.Event;
 import org.junit.jupiter.api.Test;
 
@@ -77,6 +80,49 @@ public class MarkdownTableTest extends MarkdownLanguageTestBase {
 
 		// The trailing line is a paragraph...
 		assertBlockContains(events, BlockType.PARAGRAPH, "After the table");
+	}
+
+	@Test
+	public void testCodeSpanLocationInTableCell() {
+		String markup = """
+				| # | Status | Where | Problem | Fix |
+				|---|--------|-------|---------|-----|
+				| A1 | open | commons `foo` | x | x |""";
+
+		assertCodeSpanLocations(markup, "`foo`");
+	}
+
+	@Test
+	public void testCodeSpanLocationInParagraphWithPipe() {
+		String markup = """
+				`|`.
+				`z`""";
+
+		List<Event> events = parseToEvents(markup);
+
+		assertEquals(0, events.stream().filter(e -> e.blockType == BlockType.TABLE).count());
+		assertCodeSpanLocations(markup, "`|`", "`z`");
+	}
+
+	@Test
+	public void testLineWithPipeWithoutDelimiterRowIsParagraph() {
+		parseAndAssert("""
+				a | b
+				c""", "<p>a | b\nc</p>");
+	}
+
+	@Test
+	public void testEscapedPipeInParagraph() {
+		parseAndAssert("a \\| b", "<p>a | b</p>");
+	}
+
+	private void assertCodeSpanLocations(String markup, String... expectedCodeSpans) {
+		List<String> codeSpans = parseToEvents(markup).stream()
+				.filter(e -> e.spanType == SpanType.CODE)
+				.map(e -> markup.substring(e.locator.getDocumentOffset(),
+						e.locator.getLineDocumentOffset() + e.locator.getLineSegmentEndOffset()))
+				.toList();
+		assertEquals(List.of(expectedCodeSpans), codeSpans);
 	}
 
 	private void assertCell(List<Event> events, BlockType cellType, String expectedText) {

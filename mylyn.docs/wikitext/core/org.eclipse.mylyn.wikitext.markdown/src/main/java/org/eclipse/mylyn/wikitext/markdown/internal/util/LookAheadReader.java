@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2013 Stefan Seelmann and others.
+ * Copyright (c) 2012, 2026 Stefan Seelmann and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v2.0
  * which accompanies this distribution, and is available at
@@ -25,10 +25,16 @@ public class LookAheadReader {
 
 	private LocationTrackingReader reader;
 
+	private int lookAheadLineNumber = -1;
+
+	private String lookAheadLine;
+
 	public void setContentState(ContentState state) {
 		if (mustInitReader(state)) {
 			this.state = state;
 			reader = new LocationTrackingReader(new StringReader(state.getMarkupContent()));
+			lookAheadLineNumber = -1;
+			lookAheadLine = null;
 		}
 	}
 
@@ -41,6 +47,10 @@ public class LookAheadReader {
 
 	public String lookAhead() {
 		int lineNumber = state.getLineNumber();
+		// several read-ahead blocks may ask for the same line
+		if (lineNumber == lookAheadLineNumber) {
+			return lookAheadLine;
+		}
 		String nextLine = null;
 		while (reader.getLineNumber() < lineNumber) {
 			try {
@@ -49,7 +59,8 @@ public class LookAheadReader {
 				throw new RuntimeException(e);
 			}
 		}
-
+		lookAheadLineNumber = lineNumber;
+		lookAheadLine = nextLine;
 		return nextLine;
 	}
 
